@@ -72,11 +72,14 @@ class GameStore {
             loadingIndicator.style.display = 'block';
             errorMessage.style.display = 'none';
 
-            // Simulate loading from JSON data (since we can't access Android assets)
-            // In a real scenario, this would be loaded from a JSON file or API
-            const sampleData = await this.getSampleGameData();
+            // Fetch data from acc.json file
+            const response = await fetch('acc.json');
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
             
-            this.games = sampleData;
+            const jsonData = await response.json();
+            this.games = jsonData;
             this.renderGames();
             
             loadingIndicator.style.display = 'none';
@@ -84,6 +87,17 @@ class GameStore {
             console.error('Error loading games:', error);
             loadingIndicator.style.display = 'none';
             errorMessage.style.display = 'block';
+            
+            // Fallback to sample data if acc.json fails to load
+            try {
+                const sampleData = await this.getSampleGameData();
+                this.games = sampleData;
+                this.renderGames();
+                loadingIndicator.style.display = 'none';
+                errorMessage.style.display = 'none';
+            } catch (fallbackError) {
+                console.error('Fallback data also failed:', fallbackError);
+            }
         }
     }
 
